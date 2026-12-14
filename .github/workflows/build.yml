@@ -1,0 +1,78 @@
+name: Compiler STC 3.0 (Windows + Mac)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compilation ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            script: build:win
+            files: dist/STC-3.0-*.exe
+          - name: Mac
+            os: macos-latest
+            script: build:mac
+            files: dist/STC-3.0-*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Compiler
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Envoyer les fichiers compilés
+        uses: actions/upload-artifact@v4
+        with:
+          name: STC-3.0-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    name: Publier la version téléchargeable
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire le numéro de version
+        id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: STC 3.0 — version ${{ steps.v.outputs.version }}
+          files: out/*
+          body: |
+            **Windows**
+            - `STC-3.0-Installation-Windows-…exe` : installateur (raccourci sur le bureau et dans le menu Démarrer)
+            - `STC-3.0-Portable-Windows-…exe` : version portable, sans installation (clé USB…)
+
+            **Mac**
+            - `STC-3.0-…-Mac.dmg` : ouvrir le fichier et glisser « STC 3.0 » dans Applications
+
+            Au premier lancement, l'application demande l'adresse du serveur (ex. `192.168.1.10:8000`) et l'enregistre dans `config.txt`.

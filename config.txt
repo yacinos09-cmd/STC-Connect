@@ -1,0 +1,12 @@
+# ============================================================
+#  STC 3.0 - Fichier de configuration
+# ============================================================
+#  Indiquez ci-dessous l'adresse du serveur STC.
+#  Exemples :  serveur=http://192.168.1.10:8000
+#              serveur=192.168.1.10:8000
+#  Les lignes qui commencent par # sont ignorées.
+#  Vous pouvez aussi changer l'adresse depuis l'application :
+#  menu Fichier > Changer l'adresse du serveur.
+# ============================================================
+
+serveur=http://192.168.1.10:8000

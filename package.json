@@ -1,0 +1,85 @@
+{
+  "name": "stc-connect",
+  "productName": "STC 3.0",
+  "version": "1.0.0",
+  "description": "STC Connect - client de bureau STC 3.0 (Service Technico-Commercial)",
+  "author": "STC - Service Technico-Commercial",
+  "main": "src/main.js",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.js",
+    "start": "npm run prepare-assets && electron .",
+    "build:win": "npm run prepare-assets && electron-builder --win --publish never",
+    "build:mac": "npm run prepare-assets && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "jimp": "^0.22.12"
+  },
+  "build": {
+    "appId": "com.stc.desktop",
+    "productName": "STC 3.0",
+    "copyright": "STC - Service Technico-Commercial",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "STC 3.0",
+      "artifactName": "STC-3.0-Installation-Windows-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "artifactName": "STC-3.0-${version}-Mac.${ext}",
+      "extendInfo": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "NSLocalNetworkUsageDescription": "STC 3.0 se connecte au serveur STC de votre réseau local."
+      }
+    },
+    "portable": {
+      "artifactName": "STC-3.0-Portable-Windows-${version}.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yacinos09-cmd/STC-Connect.git"
+  }
+}

@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 permissions:
   contents: write
 
@@ -24,12 +27,13 @@ jobs:
             script: build:mac
             files: dist/STC-3.0-*.dmg
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Installer les dépendances
         run: npm install
@@ -49,6 +53,8 @@ jobs:
   release:
     name: Publier la version téléchargeable
     needs: build
+    # publie même si une des deux compilations a échoué (ex. pas de Mac disponible)
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +73,7 @@ jobs:
           tag_name: v${{ steps.v.outputs.version }}
           name: STC 3.0 — version ${{ steps.v.outputs.version }}
           files: out/*
+          fail_on_unmatched_files: false
           body: |
             **Windows**
             - `STC-3.0-Installation-Windows-…exe` : installateur (raccourci sur le bureau et dans le menu Démarrer)
